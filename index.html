@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>stew · Vitor Glennon — automação de atendimento</title>
+  <meta name="description" content="Eu acho o caminho mais curto. Projetos que tiram cliques, erros e espera do atendimento: SGPilot e Zenix Portal.">
+  <meta property="og:title" content="stew · Vitor Glennon">
+  <meta property="og:description" content="Projetos que tiram cliques, erros e espera do atendimento.">
+  <meta property="og:image" content="https://stewartzz.github.io/img/sgpilot-capa.png">
+  <meta name="theme-color" content="#ffffff">
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="icon" href="https://avatars.githubusercontent.com/u/158775815?s=64&v=4">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f6f6f4;
+      --ink: #111111;
+      --ink-2: #2b2b2b;
+      --muted: #5f5f5c;      /* 6.4:1 no branco */
+      --line: #e7e7e3;
+      --line-2: #d6d6d1;
+      --accent: #111111;
+
+      --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+      --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "Geist Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+      --wrap: 1120px;
+      --gutter: clamp(20px, 5vw, 48px);
+      --ease: cubic-bezier(.2, .7, .2, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    img { display: block; max-width: 100%; height: auto; }
+    a { color: inherit; }
+    ::selection { background: var(--ink); color: #fff; }
+
+    .skip {
+      position: absolute; left: 12px; top: -48px; z-index: 100;
+      background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 8px;
+      text-decoration: none; font-size: 14px; transition: top .2s var(--ease);
+    }
+    .skip:focus { top: 12px; }
+    :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+    .mono { font-family: var(--mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    em.s { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; }
+
+    /* ---------- topo ---------- */
+    header.top {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,.86);
+      backdrop-filter: saturate(1.4) blur(10px);
+      -webkit-backdrop-filter: saturate(1.4) blur(10px);
+      border-bottom: 1px solid transparent;
+      transition: border-color .25s var(--ease);
+    }
+    header.top.scrolled { border-bottom-color: var(--line); }
+    .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 26px; line-height: 1; }
+    .brand img { width: 30px; height: 30px; border-radius: 50%; filter: grayscale(1); border: 1px solid var(--line-2); }
+    nav.links { display: flex; align-items: center; gap: 4px; }
+    nav.links a {
+      text-decoration: none; font-size: 15px; color: var(--muted);
+      padding: 10px 12px; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center;
+      transition: color .2s var(--ease), background-color .2s var(--ease);
+    }
+    nav.links a:hover { color: var(--ink); background: var(--surface); }
+    nav.links a.gh { color: var(--ink); gap: 8px; }
+    nav.links a.gh svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) { nav.links a.hide-sm { display: none; } }
+
+    /* ---------- hero ---------- */
+    .hero { padding: clamp(56px, 10vw, 120px) 0 clamp(56px, 8vw, 96px); }
+    .hero-grid { display: grid; grid-template-columns: 1fr auto; gap: clamp(32px, 6vw, 80px); align-items: center; }
+    .hero .eyebrow { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); position: relative; }
+    .dot::after {
+      content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid var(--ink);
+      opacity: .35; animation: pulse 2.4s var(--ease) infinite;
+    }
+    @keyframes pulse { 0% { transform: scale(.6); opacity: .5; } 100% { transform: scale(1.8); opacity: 0; } }
+
+    h1 {
+      font-family: var(--sans); font-weight: 500;
+      font-size: clamp(40px, 6.4vw, 80px);
+      line-height: 1.02; letter-spacing: -.035em;
+      margin: 0 0 28px; max-width: 13ch;
+      text-wrap: balance;
+    }
+    h1 em.s { font-size: 1.08em; letter-spacing: -.01em; }
+    .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--ink-2); max-width: 54ch; margin: 0 0 36px; }
+    .lead strong { font-weight: 600; color: var(--ink); }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      min-height: 48px; padding: 0 22px; border-radius: 999px;
+      font: 500 15px/1 var(--sans); text-decoration: none; cursor: pointer;
+      transition: transform .2s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+    }
+    .btn:active { transform: scale(.97); }
+    .btn-primary { background: var(--ink); color: #fff; border: 1px solid var(--ink); }
+    .btn-primary:hover { background: #2a2a2a; }
+    .btn-ghost { background: transparent; color: var(--ink); border: 1px solid var(--line-2); }
+    .btn-ghost:hover { border-color: var(--ink); }
+    .btn svg { width: 16px; height: 16px; transition: transform .2s var(--ease); }
+    .btn:hover svg.arrow { transform: translateY(2px); }
+
+    .portrait { position: relative; width: clamp(200px, 26vw, 320px); aspect-ratio: 1; }
+    .portrait img {
+      width: 100%; height: 100%; object-fit: cover; border-radius: 50%;
+      filter: grayscale(1) contrast(1.05);
+      border: 1px solid var(--line-2);
+      background: var(--surface);
+    }
+    .portrait .ring {
+      position: absolute; inset: -14px; border-radius: 50%;
+      border: 1px dashed var(--line-2);
+      animation: spin 60s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .portrait .tag {
+      position: absolute; right: -6px; bottom: 18px;
+      background: #fff; border: 1px solid var(--line-2); border-radius: 999px;
+      padding: 8px 14px; font: 500 13px/1 var(--sans); white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,.06);
+    }
+    .portrait .tag em.s { font-size: 15px; }
+
+    .facts {
+      margin-top: clamp(48px, 7vw, 80px);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    }
+    .fact { padding: 22px 20px 22px 0; }
+    .fact + .fact { padding-left: 20px; border-left: 1px solid var(--line); }
+    .fact b { display: block; font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .fact span { font-size: 14px; color: var(--muted); }
+
+    /* ---------- seções ---------- */
+    section { scroll-margin-top: 80px; }
+    .sec { padding: clamp(64px, 9vw, 112px) 0; }
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; margin-bottom: clamp(36px, 5vw, 56px); flex-wrap: wrap; }
+    h2 { font-weight: 500; font-size: clamp(30px, 4vw, 48px); letter-spacing: -.03em; line-height: 1.08; margin: 0; }
+    h3 { font-weight: 500; font-size: clamp(26px, 3vw, 36px); letter-spacing: -.025em; line-height: 1.1; margin: 0 0 14px; }
+
+    /* ---------- projetos ---------- */
+    .project { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+    .project + .project { margin-top: clamp(72px, 10vw, 120px); padding-top: clamp(72px, 10vw, 120px); border-top: 1px solid var(--line); }
+    .project.flip .shots { order: 2; }
+
+    .frame {
+      border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: #0d1117;
+      box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 24px 48px -24px rgba(0,0,0,.25);
+      transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+    }
+    a.frame { display: block; text-decoration: none; }
+    a.frame:hover { transform: translateY(-4px); box-shadow: 0 1px 0 rgba(0,0,0,.02), 0 32px 56px -24px rgba(0,0,0,.3); }
+    .frame .bar {
+      display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
+      background: #fafafa; border-bottom: 1px solid var(--line);
+    }
+    .frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #dcdcd8; }
+    .frame .bar span { margin-left: 10px; font: 12px/1 var(--mono); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .frame img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+    .shots { display: grid; gap: 16px; }
+    .shots .pair { display: grid; grid-template-columns: 1fr; }
+
+    .kicker { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px;
+      border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; color: var(--ink-2); background: #fff;
+    }
+    .chip.live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #1a7f37; }
+    .num { font-family: var(--serif); font-size: 20px; color: var(--muted); margin-bottom: 6px; }
+
+    .desc { color: var(--ink-2); margin: 0 0 22px; }
+    .feats { list-style: none; padding: 0; margin: 0 0 26px; border-top: 1px solid var(--line); }
+    .feats li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.5; }
+    .feats svg { width: 18px; height: 18px; margin-top: 2px; color: var(--ink); }
+    .feats b { font-weight: 600; }
+
+    blockquote {
+      margin: 0 0 26px; padding: 18px 20px; background: var(--surface); border-radius: 12px;
+      font-family: var(--serif); font-size: 22px; line-height: 1.3;
+    }
+    blockquote small { display: block; margin-top: 8px; font: 14px/1.5 var(--sans); color: var(--muted); }
+
+    .meta { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: 14.5px; margin: 0 0 26px; }
+    .meta dt { color: var(--muted); }
+    .meta dd { margin: 0; }
+
+    .note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
+    .note svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }
+
+    /* ---------- como eu trabalho ---------- */
+    .process { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .manifesto { font-size: clamp(22px, 2.6vw, 32px); line-height: 1.35; letter-spacing: -.015em; max-width: 30ch; margin: 0; }
+    .manifesto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 80px); margin-bottom: clamp(48px, 7vw, 72px); }
+    .manifesto-grid p.body { color: var(--ink-2); margin: 0 0 16px; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; list-style: none; padding: 0; margin: 0; counter-reset: s; }
+    .steps li {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px 22px 26px;
+      transition: border-color .2s var(--ease), transform .25s var(--ease);
+    }
+    .steps li:hover { border-color: var(--line-2); transform: translateY(-2px); }
+    .steps .n { font-family: var(--serif); font-size: 40px; line-height: 1; margin-bottom: 18px; display: block; }
+    .steps h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+    .steps p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.55; }
+
+    /* ---------- contato ---------- */
+    .contact { text-align: center; }
+    .contact h2 { font-size: clamp(40px, 6.4vw, 84px); letter-spacing: -.04em; line-height: 1; margin-bottom: 22px; }
+    .contact p { color: var(--muted); max-width: 46ch; margin: 0 auto 32px; }
+    .contact .actions { justify-content: center; }
+
+    footer { border-top: 1px solid var(--line); }
+    footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 24px; padding-bottom: 32px; font-size: 14px; color: var(--muted); }
+
+    /* ---------- entrada suave ---------- */
+    /* só esconde quando o JS está ativo; sem JS tudo aparece normal */
+    .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
+    .js .reveal.in { opacity: 1; transform: none; }
+    .steps li.reveal:nth-child(2) { transition-delay: .06s; }
+    .steps li.reveal:nth-child(3) { transition-delay: .12s; }
+    .steps li.reveal:nth-child(4) { transition-delay: .18s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+
+    /* ---------- responsivo ---------- */
+    @media (max-width: 980px) {
+      .steps { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .portrait { order: -1; width: 168px; margin-left: 14px; }
+      .portrait .tag { right: auto; left: 120px; bottom: 10px; }
+      .project, .manifesto-grid { grid-template-columns: 1fr; }
+      .project.flip .shots { order: 0; }
+      .facts { grid-template-columns: repeat(2, 1fr); }
+      .fact:nth-child(3) { padding-left: 0; border-left: 0; }
+      .fact:nth-child(n+3) { border-top: 1px solid var(--line); }
+    }
+    @media (max-width: 520px) {
+      body { font-size: 16px; }
+      .steps { grid-template-columns: 1fr; }
+      .actions .btn { flex: 1 1 auto; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- ícones (Lucide, traço 1.75) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
+  </svg>
+
+  <header class="top" id="topo">
+    <div class="wrap">
+      <a class="brand" href="#conteudo" aria-label="stew, início">
+        <img src="https://avatars.githubusercontent.com/u/158775815?s=64&v=4" alt="" width="30" height="30">
+        stew
+      </a>
+      <nav class="links" aria-label="Principal">
+        <a href="#projetos">Projetos</a>
+        <a class="hide-sm" href="#como-eu-trabalho">Como eu trabalho</a>
+        <a class="gh" href="https://github.com/stewartzz" target="_blank" rel="noopener">
+          <svg aria-hidden="true"><use href="#i-gh"/></svg><span class="hide-sm">GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">
+              <span class="dot" aria-hidden="true"></span>
+              <span class="mono">Vitor Glennon · atendimento &amp; automação</span>
+            </div>
+            <h1>Se dá pra fazer em <em class="s">um clique</em>, não faço em dez.</h1>
+            <p class="lead">
+              Trabalho no atendimento de um provedor de internet. Eu olho o processo que trava o dia,
+              desenho a solução e construo com o <strong>Claude</strong>. Depois estudo cada parte
+              até entender o que eu mesmo criei.
+            </p>
+            <div class="actions">
+              <a class="btn btn-primary" href="#projetos">Ver projetos <svg class="arrow" aria-hidden="true"><use href="#i-down"/></svg></a>
+              <a class="btn btn-ghost" href="https://github.com/stewartzz" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg> github.com/stewartzz</a>
+            </div>
+          </div>
+
+          <div class="portrait">
+            <span class="ring" aria-hidden="true"></span>
+            <img src="https://avatars.githubusercontent.com/u/158775815?s=640&v=4" alt="Avatar do stew: desenho em preto e branco" width="320" height="320">
+            <span class="tag">ideias <em class="s">→</em> ferramentas</span>
+          </div>
+        </div>
+
+        <div class="facts">
+          <div class="fact"><b>2</b><span>projetos em uso real</span></div>
+          <div class="fact"><b>v7.13</b><span>versão atual do SGPilot</span></div>
+          <div class="fact"><b>190+</b><span>commits no SGPilot</span></div>
+          <div class="fact"><b>42</b><span>tutoriais no Zenix Portal</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJETOS -->
+    <section class="sec" id="projetos" aria-labelledby="h-projetos">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="h-projetos">Projetos</h2>
+          <span class="mono">Feitos pra quem atende</span>
+        </div>
+
+        <!-- SGPilot -->
+        <article class="project reveal" aria-labelledby="h-sgpilot">
+          <div class="shots">
+            <div class="frame">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>SGPilot · extensão do Chrome</span></div>
+              <img src="img/sgpilot-capa.png" alt="Tela de apresentação do SGPilot: “Seu atendimento no piloto automático”" width="1280" height="800" loading="lazy">
+            </div>
+            <div class="frame">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>No SGP, tudo a 1 clique</span></div>
+              <img src="img/sgpilot-sgp.png" alt="Recursos do SGPilot dentro do sistema de gestão: ocorrências prontas, calculadora, consultar PON, Pix e desbloqueio" width="1280" height="800" loading="lazy">
+            </div>
+          </div>
+
+          <div>
+            <div class="num">01</div>
+            <h3 id="h-sgpilot">SGPilot</h3>
+            <div class="kicker">
+              <span class="chip live">Em uso diário</span>
+              <span class="chip">Extensão do Chrome</span>
+            </div>
+            <p class="desc">
+              Um copiloto de atendimento que conecta os dois sistemas do provedor: o <b>chat</b> (Papervines)
+              e o <b>sistema de gestão</b> (SGP). Ele repete, no navegador do próprio atendente, os passos que
+              ele já faria à mão, só que em um clique, sempre do mesmo jeito e sem erro de digitação.
+            </p>
+            <ul class="feats">
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Ocorrência em 1 clique:</b> tipo, origem, texto e motivo da OS preenchidos.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Calculadora:</b> troca de plano, vencimento e desconto com proporcional e mensagem pronta.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Consultar PON:</b> clientes offline da mesma porta. Falha massiva aparece em segundos.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Pix e boleto no chat</b>, transcrição de áudio, mensagens rápidas e fila organizada.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Mini SGP:</b> contrato, Pix e ocorrências sem sair da conversa.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Guia com 12 vídeos curtos</b> dentro da própria extensão.</span></li>
+            </ul>
+            <blockquote>
+              “Quem clica em Cadastrar é sempre o atendente.”
+              <small>A regra que guia o projeto: a extensão prepara tudo, mas a decisão continua com a pessoa.</small>
+            </blockquote>
+            <dl class="meta">
+              <dt>Feito com</dt><dd>JavaScript · Chrome Manifest V3 · Cloudflare Workers</dd>
+              <dt>Tamanho</dt><dd>~24 mil linhas, 40+ módulos</dd>
+            </dl>
+            <p class="note"><svg aria-hidden="true"><use href="#i-lock"/></svg>Código privado: roda na operação real de um provedor, com dados de clientes.</p>
+          </div>
+        </article>
+
+        <!-- Zenix Portal -->
+        <article class="project flip reveal" aria-labelledby="h-zenix">
+          <div class="shots">
+            <a class="frame" href="https://zenix-portal.pages.dev/" target="_blank" rel="noopener" aria-label="Abrir o Zenix Portal em nova aba">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>zenix-portal.pages.dev</span></div>
+              <img src="img/zenix-portal.png" alt="Zenix Portal: “Tudo do atendimento em um só lugar”, com abas de script, tutoriais, calculadora, cobertura e dúvidas" width="2160" height="1350" loading="lazy">
+            </a>
+          </div>
+
+          <div>
+            <div class="num">02</div>
+            <h3 id="h-zenix">Zenix Portal</h3>
+            <div class="kicker">
+              <span class="chip live">No ar</span>
+              <span class="chip">Wiki operacional</span>
+            </div>
+            <p class="desc">
+              Um portal onde o atendente encontra tudo o que precisa para seguir um processo, sem caçar
+              informação em grupo de mensagem ou perguntar para o colega do lado. O objetivo é baixar o
+              <b>TMA</b> (tempo médio de atendimento) e aumentar o <b>FCR</b> (resolver no primeiro contato).
+            </p>
+            <ul class="feats">
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Script em 6 etapas</b>, da saudação ao encerramento, com versão completa e curta e botão de copiar.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>42 tutoriais de procedimentos</b> com busca.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Calculadora de proporcional</b>, área de cobertura e dúvidas frequentes.</span></li>
+            </ul>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://zenix-portal.pages.dev/" target="_blank" rel="noopener">Abrir o portal <svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- COMO EU TRABALHO -->
+    <section class="sec process" id="como-eu-trabalho" aria-labelledby="h-como">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="h-como">Como eu trabalho</h2>
+          <span class="mono">Ideia minha, ferramenta de IA</span>
+        </div>
+
+        <div class="manifesto-grid reveal">
+          <p class="manifesto">
+            Não sou programador de formação. Sou alguém que não consegue ver um processo lento
+            <em class="s">sem pensar num jeito mais simples.</em>
+          </p>
+          <div>
+            <p class="body">
+              Em qualquer trabalho, eu procuro o caminho mais rápido, mais simples e com menos chance de erro.
+              Hoje o Claude é a ferramenta que me deixa transformar essas ideias em coisas que funcionam de verdade.
+            </p>
+            <p class="body">
+              Não peço “crie um aplicativo” e finjo que a ideia foi minha. Eu chego com o problema, as regras e o
+              resultado que quero. E não paro no “funcionou”: leio, testo e reviso até entender.
+            </p>
+          </div>
+        </div>
+
+        <ol class="steps">
+          <li class="reveal"><span class="n">01</span><h4>Observo</h4><p>Os melhores problemas aparecem no meio do expediente: o passo repetido, o campo que todo mundo erra, a tela que demora.</p></li>
+          <li class="reveal"><span class="n">02</span><h4>Desenho</h4><p>Antes de pedir qualquer coisa, sei o fluxo, as regras e, principalmente, o que não pode acontecer.</p></li>
+          <li class="reveal"><span class="n">03</span><h4>Construo com o Claude</h4><p>Levo o problema e a solução pensada. A IA me ajuda a escrever o código; as decisões são minhas.</p></li>
+          <li class="reveal"><span class="n">04</span><h4>Estudo e reviso</h4><p>Leio e testo até saber explicar. Se eu não sei explicar o que fiz, ainda não terminei.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CONTATO -->
+    <section class="sec contact" id="contato" aria-labelledby="h-contato">
+      <div class="wrap reveal">
+        <h2 id="h-contato">Tem um processo <em class="s">lento</em> aí?</h2>
+        <p>Gosto de conversar sobre atendimento, automação e qualquer coisa que dê pra fazer mais simples.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/stewartzz" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg> Me siga no GitHub</a>
+          <!-- Para mostrar um e-mail ou LinkedIn, descomente e troque o endereço:
+          <a class="btn btn-ghost" href="mailto:SEU-EMAIL-AQUI">E-mail</a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/SEU-PERFIL" target="_blank" rel="noopener">LinkedIn</a>
+          -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 stew · Vitor Glennon</span>
+      <span>Feito com ideias próprias e a ajuda do Claude.</span>
+    </div>
+  </footer>
+
+  <script>
+    // borda no topo ao rolar
+    const topBar = document.getElementById('topo');
+    const onScroll = () => topBar.classList.toggle('scrolled', window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // entrada suave dos blocos
+    const els = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+      els.forEach((el) => io.observe(el));
+    } else {
+      els.forEach((el) => el.classList.add('in'));
+    }
+  </script>
+</body>
+</html>
