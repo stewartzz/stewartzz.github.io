@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>stew · Vitor Glennon — automação de atendimento</title>
-  <meta name="description" content="Eu acho o caminho mais curto. Projetos que tiram cliques, erros e espera do atendimento: SGPilot e Zenix Portal.">
+  <meta name="description" content="Eu acho o caminho mais curto. Projetos que tiram cliques, erros e espera do atendimento (SGPilot e Zenix Portal) e jogos feitos com o Claude (Xadrez com o Clawd e Mesa de Jogos).">
   <meta property="og:title" content="stew · Vitor Glennon">
   <meta property="og:description" content="Projetos que tiram cliques, erros e espera do atendimento.">
   <meta property="og:image" content="https://stewartzz.github.io/img/sgpilot-capa.png">
@@ -212,6 +212,46 @@
     .note { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); }
     .note svg { width: 16px; height: 16px; flex: none; margin-top: 3px; }
 
+    /* ---------- carrossel de projetos ---------- */
+    .carousel { margin-bottom: clamp(72px, 10vw, 120px); padding-bottom: clamp(56px, 8vw, 96px); border-bottom: 1px solid var(--line); }
+    .c-stage { display: grid; grid-template-columns: 1.35fr 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
+    .c-view { position: relative; }
+    .c-view .frame { position: relative; }
+    .c-imgs { position: relative; aspect-ratio: 16 / 10; background: #0d1117; }
+    .c-imgs img { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: top; opacity: 0; transform: scale(1.015); transition: opacity .6s var(--ease), transform .9s var(--ease); }
+    .c-imgs img.on { opacity: 1; transform: none; }
+    .c-url { transition: opacity .3s var(--ease); }
+    .c-arrows { position: absolute; inset: auto 12px 12px auto; display: flex; gap: 8px; }
+    .c-arrows button {
+      width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.5); cursor: pointer;
+      background: rgba(17,17,17,.72); color: #fff; display: grid; place-items: center;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: background-color .2s var(--ease), transform .2s var(--ease);
+    }
+    .c-arrows button:hover { background: #111; }
+    .c-arrows button:active { transform: scale(.94); }
+    .c-arrows svg { width: 18px; height: 18px; }
+    .c-info { position: relative; min-height: 340px; }
+    .c-desc { display: none; }
+    .c-desc.on { display: block; animation: cIn .5s var(--ease); }
+    @keyframes cIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .c-desc .desc { margin-bottom: 26px; }
+    .c-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 24px; list-style: none; padding: 0; }
+    .c-tab {
+      width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+      background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; min-height: 64px;
+      font: 500 15px/1.25 var(--sans); color: var(--muted); position: relative; overflow: hidden;
+      transition: border-color .2s var(--ease), color .2s var(--ease), transform .2s var(--ease);
+    }
+    .c-tab:hover { border-color: var(--line-2); color: var(--ink); transform: translateY(-2px); }
+    .c-tab img { width: 64px; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 6px; border: 1px solid var(--line); flex: none; filter: grayscale(1); opacity: .75; transition: filter .3s var(--ease), opacity .3s var(--ease); }
+    .c-tab small { display: block; font: 12px/1.3 var(--mono); color: var(--muted); letter-spacing: .04em; margin-top: 2px; }
+    .c-tab[aria-selected="true"] { border-color: var(--ink); color: var(--ink); }
+    .c-tab[aria-selected="true"] img { filter: none; opacity: 1; }
+    .c-tab .prog { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: var(--ink); }
+    .c-tab[aria-selected="true"] .prog.run { animation: cProg var(--dur, 6s) linear forwards; }
+    .carousel.paused .c-tab .prog.run { animation-play-state: paused; }
+    @keyframes cProg { to { width: 100%; } }
+
     /* ---------- como eu trabalho ---------- */
     .process { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
     .manifesto { font-size: clamp(22px, 2.6vw, 32px); line-height: 1.35; letter-spacing: -.015em; max-width: 30ch; margin: 0; }
@@ -258,7 +298,9 @@
       .hero-grid { grid-template-columns: 1fr; }
       .portrait { order: -1; width: 168px; margin-left: 14px; }
       .portrait .tag { right: auto; left: 120px; bottom: 10px; }
-      .project, .manifesto-grid { grid-template-columns: 1fr; }
+      .project, .manifesto-grid, .c-stage { grid-template-columns: 1fr; }
+      .c-info { min-height: 0; }
+      .c-tabs { grid-template-columns: repeat(2, 1fr); }
       .project.flip .shots { order: 0; }
       .facts { grid-template-columns: repeat(2, 1fr); }
       .fact:nth-child(3) { padding-left: 0; border-left: 0; }
@@ -266,6 +308,8 @@
     }
     @media (max-width: 520px) {
       body { font-size: 16px; }
+      .c-tab img { width: 48px; }
+      .c-tab { font-size: 14px; gap: 10px; }
       .steps { grid-template-columns: 1fr; }
       .actions .btn { flex: 1 1 auto; justify-content: center; }
     }
@@ -279,6 +323,8 @@
     <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
     <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
     <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
     <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></symbol>
   </svg>
@@ -342,7 +388,64 @@
       <div class="wrap">
         <div class="sec-head">
           <h2 id="h-projetos">Projetos</h2>
-          <span class="mono">Feitos pra quem atende</span>
+          <span class="mono">Pro trabalho e pra diversão</span>
+        </div>
+
+        <!-- carrossel: roda sozinho, ou clique num projeto -->
+        <div class="carousel reveal" id="carrossel" role="region" aria-roledescription="carrossel" aria-label="Todos os projetos">
+          <div class="c-stage">
+            <div class="c-view">
+              <div class="frame">
+                <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span class="c-url">SGPilot · extensão do Chrome</span></div>
+                <div class="c-imgs">
+                  <img src="img/sgpilot-capa.png" alt="Tela de apresentação do SGPilot" width="1280" height="800" data-url="SGPilot · extensão do Chrome" class="on">
+                  <img src="img/zenix-portal.png" alt="Zenix Portal: tudo do atendimento em um só lugar" width="2160" height="1350" loading="lazy" data-url="zenix-portal.pages.dev">
+                  <img src="img/xadrez-clawd.png" alt="Xadrez com o Clawd: partida com o tutor avisando sobre um lance ruim" width="1280" height="800" loading="lazy" data-url="stewartzz.github.io/xadrez-clawd">
+                  <img src="img/mesa-de-jogos.png" alt="Mesa de Jogos: mesas 3D de Banco Imobiliário, Uno e Poker" width="1280" height="800" loading="lazy" data-url="stewartzz.github.io/mesa-de-jogos">
+                </div>
+              </div>
+              <div class="c-arrows">
+                <button type="button" class="c-prev" aria-label="Projeto anterior"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+                <button type="button" class="c-next" aria-label="Próximo projeto"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+              </div>
+            </div>
+            <div class="c-info" aria-live="off">
+              <div class="c-desc on" id="c-sgpilot" role="tabpanel" aria-labelledby="t-sgpilot">
+                <div class="num">01</div>
+                <h3>SGPilot</h3>
+                <div class="kicker"><span class="chip live">Em uso diário</span><span class="chip">Extensão do Chrome</span></div>
+                <p class="desc">Liga o chat (Papervines) ao sistema de gestão (SGP) do provedor. Ocorrência em 1 clique, calculadora de proporcional, consulta de PON, Pix no chat, transcrição de áudio e o Mini SGP, sem tirar a decisão do atendente.</p>
+                <div class="actions"><a class="btn btn-primary" href="https://stewartzz.github.io/sgpilot-site/" target="_blank" rel="noopener">Conhecer o SGPilot <svg aria-hidden="true"><use href="#i-ext"/></svg></a><a class="btn btn-ghost" href="#h-sgpilot">Detalhes</a></div>
+              </div>
+              <div class="c-desc" id="c-zenix" role="tabpanel" aria-labelledby="t-zenix" hidden>
+                <div class="num">02</div>
+                <h3>Zenix Portal</h3>
+                <div class="kicker"><span class="chip live">No ar</span><span class="chip">Wiki operacional</span></div>
+                <p class="desc">Tudo do atendimento em um só lugar: script em 6 etapas, 42 tutoriais de procedimentos com busca, calculadora de proporcional, cobertura e dúvidas. Feito pra baixar o TMA e resolver no primeiro contato.</p>
+                <div class="actions"><a class="btn btn-primary" href="https://zenix-portal.pages.dev/" target="_blank" rel="noopener">Abrir o portal <svg aria-hidden="true"><use href="#i-ext"/></svg></a><a class="btn btn-ghost" href="#h-zenix">Detalhes</a></div>
+              </div>
+              <div class="c-desc" id="c-xadrez" role="tabpanel" aria-labelledby="t-xadrez" hidden>
+                <div class="num">03</div>
+                <h3>Xadrez com o Clawd</h3>
+                <div class="kicker"><span class="chip live">No ar</span><span class="chip">PC e Android</span></div>
+                <p class="desc">Xadrez pra aprender do zero até o nível de clube, com o Clawd de tutor: avisa antes da capivarada, analisa cada partida em português, 21 bots com Elo, puzzles, 43 aulas e modo online pra jogar com os amigos.</p>
+                <div class="actions"><a class="btn btn-primary" href="https://stewartzz.github.io/xadrez-clawd/" target="_blank" rel="noopener">Jogar agora <svg aria-hidden="true"><use href="#i-ext"/></svg></a><a class="btn btn-ghost" href="https://github.com/stewartzz/xadrez-clawd" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg> Código</a></div>
+              </div>
+              <div class="c-desc" id="c-mesa" role="tabpanel" aria-labelledby="t-mesa" hidden>
+                <div class="num">04</div>
+                <h3>Mesa de Jogos</h3>
+                <div class="kicker"><span class="chip live">No ar</span><span class="chip">Multiplayer 3D</span></div>
+                <p class="desc">Jogos de mesa em 3D no navegador pra jogar com os amigos: Banco Imobiliário, Uno, Poker, Dama, Xadrez, Batalha Naval e Palavras. Sem cadastro, com bots (fácil, médio e difícil) e também como app Android.</p>
+                <div class="actions"><a class="btn btn-primary" href="https://stewartzz.github.io/mesa-de-jogos/" target="_blank" rel="noopener">Jogar agora <svg aria-hidden="true"><use href="#i-ext"/></svg></a><a class="btn btn-ghost" href="https://github.com/stewartzz/mesa-de-jogos" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg> Código</a></div>
+              </div>
+            </div>
+          </div>
+          <div class="c-tabs" role="tablist" aria-label="Escolha um projeto">
+            <button type="button" class="c-tab" role="tab" id="t-sgpilot" aria-controls="c-sgpilot" aria-selected="true" tabindex="0"><img src="img/sgpilot-capa.png" alt="" loading="lazy"><span>SGPilot<small>Extensão do Chrome</small></span><i class="prog" aria-hidden="true"></i></button>
+            <button type="button" class="c-tab" role="tab" id="t-zenix" aria-controls="c-zenix" aria-selected="false" tabindex="-1"><img src="img/zenix-portal.png" alt="" loading="lazy"><span>Zenix Portal<small>Wiki operacional</small></span><i class="prog" aria-hidden="true"></i></button>
+            <button type="button" class="c-tab" role="tab" id="t-xadrez" aria-controls="c-xadrez" aria-selected="false" tabindex="-1"><img src="img/xadrez-clawd.png" alt="" loading="lazy"><span>Xadrez com o Clawd<small>Jogo pra aprender</small></span><i class="prog" aria-hidden="true"></i></button>
+            <button type="button" class="c-tab" role="tab" id="t-mesa" aria-controls="c-mesa" aria-selected="false" tabindex="-1"><img src="img/mesa-de-jogos.png" alt="" loading="lazy"><span>Mesa de Jogos<small>Multiplayer 3D</small></span><i class="prog" aria-hidden="true"></i></button>
+          </div>
         </div>
 
         <!-- SGPilot -->
@@ -421,6 +524,78 @@
             </div>
           </div>
         </article>
+
+        <!-- Xadrez com o Clawd -->
+        <article class="project reveal" aria-labelledby="h-xadrez">
+          <div class="shots">
+            <a class="frame" href="https://stewartzz.github.io/xadrez-clawd/" target="_blank" rel="noopener" aria-label="Abrir o Xadrez com o Clawd em nova aba">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>stewartzz.github.io/xadrez-clawd</span></div>
+              <img src="img/xadrez-clawd.png" alt="Partida no Xadrez com o Clawd: o tutor avisa que o lance perde o bispo e oferece voltar" width="1280" height="800" loading="lazy">
+            </a>
+          </div>
+
+          <div>
+            <div class="num">03</div>
+            <h3 id="h-xadrez">Xadrez com o Clawd</h3>
+            <div class="kicker">
+              <span class="chip live">No ar</span>
+              <span class="chip">PC e Android</span>
+            </div>
+            <p class="desc">
+              Um jogo completo pra aprender xadrez do zero até o nível de clube, com o Clawd (o mascote do Claude)
+              como tutor. Sem anúncio, sem conta, funciona offline e tem modo online pra jogar com os amigos.
+            </p>
+            <ul class="feats">
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Tutor ao vivo:</b> avisa antes da capivarada, aponta ameaças e dá dicas em 2 níveis.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>21 bots com Elo</b>, do 250 ao 3100, cada um com personalidade.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Análise da partida</b> em português, explicando por que cada erro foi ruim.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Puzzles, 43 aulas</b> e progresso com Elo e trajetória Peão → Rei.</span></li>
+            </ul>
+            <dl class="meta">
+              <dt>Feito com</dt><dd>TypeScript · Preact · Vite · Stockfish 18 (WebAssembly)</dd>
+            </dl>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://stewartzz.github.io/xadrez-clawd/" target="_blank" rel="noopener">Jogar agora <svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+              <a class="btn btn-ghost" href="https://github.com/stewartzz/xadrez-clawd" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg> Código</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Mesa de Jogos -->
+        <article class="project flip reveal" aria-labelledby="h-mesa">
+          <div class="shots">
+            <a class="frame" href="https://stewartzz.github.io/mesa-de-jogos/" target="_blank" rel="noopener" aria-label="Abrir o Mesa de Jogos em nova aba">
+              <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>stewartzz.github.io/mesa-de-jogos</span></div>
+              <img src="img/mesa-de-jogos.png" alt="Mesa de Jogos: mesas 3D de Banco Imobiliário, Uno e Poker" width="1280" height="800" loading="lazy">
+            </a>
+          </div>
+
+          <div>
+            <div class="num">04</div>
+            <h3 id="h-mesa">Mesa de Jogos</h3>
+            <div class="kicker">
+              <span class="chip live">No ar</span>
+              <span class="chip">Multiplayer 3D</span>
+            </div>
+            <p class="desc">
+              Uma mesa 3D no navegador pra jogar com os amigos: um cria a sala, passa o código e todo mundo senta
+              com o seu bonequinho. Sem cadastro e sem servidor próprio.
+            </p>
+            <ul class="feats">
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>7 jogos:</b> Banco Imobiliário, Uno, Poker, Dama, Xadrez, Batalha Naval e Palavras.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Bots</b> fácil, médio e difícil, e um modo só com bots que funciona sem internet.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Voltar jogada</b> contra bots, chat com balões e câmera em primeira pessoa.</span></li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg><span><b>Modo batata</b> pra PC fraco e app Android (APK).</span></li>
+            </ul>
+            <dl class="meta">
+              <dt>Feito com</dt><dd>JavaScript · Three.js · PeerJS (conexão direta entre os jogadores)</dd>
+            </dl>
+            <div class="actions">
+              <a class="btn btn-primary" href="https://stewartzz.github.io/mesa-de-jogos/" target="_blank" rel="noopener">Jogar agora <svg aria-hidden="true"><use href="#i-ext"/></svg></a>
+              <a class="btn btn-ghost" href="https://github.com/stewartzz/mesa-de-jogos" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-gh"/></svg> Código</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -487,6 +662,52 @@
     const onScroll = () => topBar.classList.toggle('scrolled', window.scrollY > 8);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+
+    // carrossel de projetos: roda sozinho a cada 6s; clicar escolhe e reinicia a contagem
+    (function () {
+      const root = document.getElementById('carrossel'); if (!root) return;
+      const imgs = [...root.querySelectorAll('.c-imgs img')], descs = [...root.querySelectorAll('.c-desc')],
+            tabs = [...root.querySelectorAll('.c-tab')], url = root.querySelector('.c-url'), info = root.querySelector('.c-info');
+      const DUR = 6000, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let cur = 0, timer = null, hover = false, seen = false;
+      root.style.setProperty('--dur', DUR / 1000 + 's');
+      function show(i, user) {
+        cur = (i + tabs.length) % tabs.length;
+        imgs.forEach((el, k) => el.classList.toggle('on', k === cur));
+        descs.forEach((el, k) => { el.classList.toggle('on', k === cur); el.hidden = k !== cur; });
+        tabs.forEach((el, k) => { el.setAttribute('aria-selected', k === cur); el.tabIndex = k === cur ? 0 : -1; const p = el.querySelector('.prog'); p.classList.remove('run'); });
+        url.textContent = imgs[cur].dataset.url;
+        info.setAttribute('aria-live', user ? 'polite' : 'off');
+        restart();
+      }
+      function restart() {
+        clearTimeout(timer);
+        const p = tabs[cur].querySelector('.prog'); p.classList.remove('run');
+        if (still || !seen) return;
+        void p.offsetWidth; p.classList.add('run');
+        if (!hover) timer = setTimeout(() => show(cur + 1), DUR);
+      }
+      tabs.forEach((t, k) => t.addEventListener('click', () => show(k, true)));
+      root.querySelector('.c-prev').addEventListener('click', () => show(cur - 1, true));
+      root.querySelector('.c-next').addEventListener('click', () => show(cur + 1, true));
+      root.querySelector('.c-tabs').addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(cur + (e.key === 'ArrowRight' ? 1 : -1), true); tabs[cur].focus(); }
+      });
+      // pausa enquanto o mouse está em cima ou algo dentro tem foco
+      const pause = (on) => { hover = on; root.classList.toggle('paused', on); if (on) clearTimeout(timer); else restart(); };
+      root.addEventListener('mouseenter', () => pause(true));
+      root.addEventListener('mouseleave', () => pause(false));
+      root.addEventListener('focusin', () => pause(true));
+      root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) pause(false); });
+      // arrastar o dedo no celular
+      let x0 = null;
+      root.querySelector('.c-view').addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+      root.querySelector('.c-view').addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1), true); });
+      // só começa a rodar quando aparece na tela (e para se a aba ficar escondida)
+      if ('IntersectionObserver' in window) new IntersectionObserver((es) => { const v = es[0].isIntersecting; if (v !== seen) { seen = v; if (v) restart(); else clearTimeout(timer); } }, { threshold: 0.3 }).observe(root);
+      else { seen = true; restart(); }
+      document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else restart(); });
+    })();
 
     // entrada suave dos blocos
     const els = document.querySelectorAll('.reveal');
